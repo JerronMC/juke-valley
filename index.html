@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Juke Valley</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c"></canvas><div id="toast"></div>
+<div id="loading" class="screen show"><h1>JUKE<b>VALLEY</b></h1><div class="bar"><i id="lbar"></i></div><p id="ltxt">Starting…</p><p id="lnet" class="dim"></p>
+<button id="tap" class="btn" style="display:none">TAP TO START</button><p class="dim">Data saves &amp; made by DATARONN</p></div>
+<div id="login" class="screen"><h1>JUKE<b>VALLEY</b></h1><input id="lu" placeholder="Username" maxlength="12" autocomplete="off"><input id="lp" type="password" placeholder="Password">
+<div class="row"><button id="si" class="btn">Sign in</button><button id="su" class="btn g">Create account</button><button id="gu" class="btn g">Guest</button></div><p id="lm" class="dim"></p><p class="dim">Saves stay on this device · DATARONN</p></div>
+<div id="menu" class="screen"><h1>JUKE<b>VALLEY</b></h1><p id="mi"></p>
+<div class="row"><button class="btn" data-go="play">PLAY</button><button class="btn g" data-go="skin">Skins</button><button class="btn g" data-go="set">Settings</button><button class="btn g" id="out">Logout</button></div><p class="dim">Blue = Runner · Red = Tagger · Data by DATARONN</p></div>
+<div id="play" class="screen"><h2>Play</h2><div class="row" id="mp"></div>
+<div class="row chips" data-k="diff"><button data-v="easy">Easy</button><button data-v="normal" class="sel">Normal</button><button data-v="hard">Hard</button></div>
+<div class="row chips" data-k="role"><button data-v="runner">Runner</button><button data-v="tagger">Tagger</button><button data-v="random" class="sel">Random</button></div>
+<div class="row"><button class="btn" id="bot">Vs Bots</button><button class="btn" data-go="friends">Friends (Code)</button><button class="btn" data-o="1v1">1v1 Match</button><button class="btn r" data-o="rank">Rank (4-5)</button></div><button class="btn g" data-go="menu">Back</button></div>
+<div id="friends" class="screen"><h2>Friends</h2><button class="btn" id="gen">Generate code</button><div class="row"><input id="jc" placeholder="CODE" maxlength="5" style="text-transform:uppercase;width:110px"><button class="btn" id="join">Join</button></div><button class="btn g" data-go="play">Back</button></div>
+<div id="lobby" class="screen"><h2 id="lt"></h2><p id="ls"></p><ul id="lp2"></ul><div class="row"><button class="btn" id="go">Start</button><button class="btn g" id="lv">Leave</button></div></div>
+<div id="skin" class="screen"><h2>Skins</h2><p>Skin</p><div class="row" id="s1"></div><p>Pants</p><div class="row" id="s2"></div><p>Accent</p><div class="row" id="s3"></div><p>Hat</p><div class="row" id="s4"></div><button class="btn g" data-go="menu">Back</button></div>
+<div id="set" class="screen"><h2>Settings</h2><label>Sensitivity <input id="ss" type="range" min=".4" max="2" step=".1"></label><label>Camera distance <input id="sd" type="range" min="4" max="11" step=".5"></label>
+<label>Graphics <select id="sq"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label><button class="btn g" id="sb">Back</button></div>
+<div id="pause" class="screen"><h2>Paused</h2><button class="btn" id="res">Resume</button><button class="btn g" id="pset">Settings</button><button class="btn r" id="quit">Quit</button></div>
+<div id="result" class="screen"><h1 id="rt"></h1><p id="rs"></p><div class="row"><button class="btn" id="again">Play again</button><button class="btn g" id="rm">Menu</button></div></div>
+<div id="hud" class="screen"><div id="tm"></div><div id="rl"></div><div id="al"></div><div id="cn"></div><div id="hint">WASD move · Space juke · Shift dash · mouse look · Esc pause</div>
+<div id="jz"><div id="kn"></div></div><button id="bJ">JUKE</button><button id="bD">DASH</button><button id="bP">II</button></div>
+<div id="rotate" class="screen show">Rotate your phone to landscape ↻</div>
+<script src="net.js"></script><script src="game.js"></script></body></html>
