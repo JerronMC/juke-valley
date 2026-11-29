@@ -1,6 +1,6 @@
-JUKE VALLEY v3 - flat files. Upload ALL 6 files to the repo root (no folders):
-index.html style.css net.js game.js extra.js u3.js  -> Settings > Pages > Deploy from branch (main /root).
-New in v3: team Revive (stand next to a downed runner 2s), Rematch/New match, Free For All (tag passes IT, lowest time as IT wins),
-Global chat, new UI, Settings > Customize controls (move/resize/behavior/keybind/add buttons), jointed ragdoll figure,
-real Admin console (live-match commands + chat announce), Premium (20 extra settings, Studio for custom maps & skins), 4 new maps.
-Admin: account "Jerron" or Admin role -> Admin screen (or Pause > Admin console in a match). Type "help".
+JUKE VALLEY v4 - flat files. Upload ALL 7 files to the repo root (no folders):
+index.html style.css net.js game.js extra.js u3.js u4.js  -> Settings > Pages > Deploy from branch (main /root).
+New in v4: Dash (dive, rolls out) + Slide (crouch then slide, speed-based), Juke & Roll buttons removed, athletic character model,
+SVG icons instead of emoji, 5 new maps, level/XP + rare Gems, online counter, in-game chat + admin button, friends (gift 10/50/100, profiles, discover),
+Premium 50,000 coins (50% shop discount + admin commands, all settings now free), Lua "js" helper (js.coin/level/gem/premium/admin), tutorial,
+ankle breaker (offline), soft-body collisions. Stats bar refreshes every 5 s.

@@ -6,11 +6,11 @@ function setUI(){const el=$('sl');el.innerHTML='';const row=(o,pm)=>{const[k,n,t
   if(t=='r'){i=document.createElement('input');i.type='range';i.min=a;i.max=b;i.step=c;i.value=val}else if(t=='c'){i=document.createElement('input');i.type='checkbox';i.checked=!!val}
   else{i=document.createElement('select');a.forEach(([x,v])=>{const op=document.createElement('option');op.textContent=x;op.value=v;i.appendChild(op)});i.value=val}
   i.oninput=i.onchange=()=>{P.set[k]=t=='c'?+i.checked:+i.value;save();ui();quality()};l.appendChild(i);if(pm&&!P.prem)l.classList.add('lock');el.appendChild(l)};
- SO.free.forEach(o=>row(o));const h=document.createElement('h3');h.textContent=P.prem?'★ Premium settings (20)':'🔒 Premium settings (20) — unlock in ★ Premium';el.appendChild(h);SO.prem.forEach(o=>row(o,1))}
+ SO.free.forEach(o=>row(o));}
 $('sb').onclick=()=>show(sf);
 /* ---------- Customize controls: position, size, behavior, keybind, add buttons ---------- */
-const AN={j:'JUKE',d:'DASH',r:'ROLL',s:'SPRINT',p:'II'},DU={jz:{x:.13,y:.74,s:1},j:{x:.9,y:.78,s:1,a:'j',k:' ',b:'tap'},d:{x:.78,y:.86,s:1,a:'d',k:'shift',b:'tap'},r:{x:.66,y:.88,s:.9,a:'r',k:'r',b:'tap'},s:{x:.92,y:.56,s:.9,a:'s',k:'control',b:'hold'},p:{x:.955,y:.08,s:.55,a:'p',k:'p',b:'tap'}};
-window.UIg=()=>{const o=(P&&P.ui)||{},r={};for(const k in DU)r[k]={...DU[k],...o[k]};for(const k in o)if(!DU[k])r[k]={x:.5,y:.5,s:1,b:'tap',a:'j',...o[k]};return r};
+const AN={sl:'SLIDE',d:'DASH',s:'SPRINT',p:'II'},DU={jz:{x:.13,y:.74,s:1},sl:{x:.9,y:.78,s:1,a:'sl',k:'c',b:'tap'},d:{x:.76,y:.86,s:1,a:'d',k:'shift',b:'tap'},s:{x:.92,y:.56,s:.9,a:'s',k:'control',b:'hold'},p:{x:.955,y:.08,s:.55,a:'p',k:'p',b:'tap'}};
+window.UIg=()=>{const o=(P&&P.ui)||{},r={};for(const k in DU)r[k]={...DU[k],...o[k]};for(const k in o)if(!DU[k]&&k!='j'&&k!='r')r[k]={x:.5,y:.5,s:1,b:'tap',a:'j',...o[k]};return r};
 const kn=k=>k==' '?'Space':k?k[0].toUpperCase()+k.slice(1):'–',isEd=()=>document.body.classList.contains('ed'),setUi=(id,p)=>{P.ui[id]={...(P.ui[id]||{}),...p};save()};
 window.fire=(it,d)=>{if(!it)return;const a=it.a,b=it.b||'tap';if(a=='p'){if(d)pause();return}if(a=='s'){if(b=='hold')sprT=d?1:0;else if(d)sprT=!sprT;return}if(b=='hold'){hold[a]=d?1:0;if(d)act[a]=1}else if(d)act[a]=1};
 window.kx=(k,d)=>{if(!document.body.classList.contains('ing'))return false;let h=false;const L=UIg();for(const id in L){const it=L[id];if(it.k&&it.k==k&&it.a){fire(it,d);h=true}}return h};
@@ -41,8 +41,8 @@ window.ctlCd=m=>{for(const b of $('ctl').children){if(!b.dataset.id)continue;con
 window.mmDraw=()=>{const c=$('mm');if(!PS('mm')){c.style.display='none';return}c.style.display='block';const x=c.getContext('2d'),w=c.width,k=w/(H*2+4),hx=r=>'#'+tc(r).toString(16).padStart(6,'0');x.clearRect(0,0,w,w);x.fillStyle='#0009';x.fillRect(0,0,w,w);x.fillStyle='#fff5';cols.forEach(b=>x.fillRect((b.x-b.w+H+2)*k,(b.z-b.d+H+2)*k,b.w*2*k,b.d*2*k));
  G.ents.forEach(e=>{x.fillStyle=e.out?'#888':hx(e.role);x.beginPath();x.arc((e.x+H+2)*k,(e.z+H+2)*k,e==G.me?4:3,0,7);x.fill();if(e==G.me){x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}})};
 /* ---------- Premium ---------- */
-const PRICE=2500,PERKS=['20 extra settings: FOV, minimap, FPS counter, brightness, shadows, crosshair, colorblind mode…','Studio: design your own maps and skins','2× coins from every match','★ Premium name tag in matches & chat badge','Your custom maps work in Friends rooms'];
-function premUI(){$('pl').innerHTML=PERKS.map(p=>'<p>✔ '+p+'</p>').join('')+'<p class="dim">Your coins: '+P.coins+'</p>';const b=$('pb');b.textContent=P.prem?'★ You are Premium':'Unlock — '+PRICE+' coins';b.disabled=!!P.prem}
+const PRICE=50000,PERKS=['50% discount on everything in the Shop','Access to Admin commands (console + in-game button)','2x coins from every match','Studio: design your own maps and skins','Premium name tag in matches and chat badge','Your custom maps work in Friends rooms','All settings are free for everyone now'];
+function premUI(){$('pl').innerHTML=PERKS.map(p=>'<p><svg class="ic"><use href="#i-check"/></svg> '+p+'</p>').join('')+'<p class="dim">Your coins: '+P.coins+'</p>';const b=$('pb');b.textContent=P.prem?'★ You are Premium':'Unlock — '+PRICE+' coins';b.disabled=!!P.prem}
 $('pb').onclick=()=>{if(P.prem)return;if(P.coins<PRICE)return toast('Need '+PRICE+' coins');P.coins-=PRICE;P.prem=1;save();info();premUI();ui();quality();setPrev();toast('Welcome to Premium ★')};
 const needPrem=()=>{if(P.prem)return false;toast('Premium required');hook('prem');show('prem');return true};
 /* ---------- Studio: skin ---------- */
@@ -79,12 +79,12 @@ window.Chat={p:null,hub:0,cs:[],hc:null,log:[],un:0,self:{},mutes:new Set(JSON.p
  rx(m){if(m.t=='h')(m.l||[]).forEach(o=>this.add(o,1));else if(m.t=='c')this.add(m)},
  say(text,a){const m={t:'c',n:P.name,m:text,r:roleOf(P.name),a:a&&isAdm()?1:0};if(this.hub)this.hrx(m,this.self);else if(this.hc&&this.hc.open)this.hc.send(m);else toast('Chat is offline')},
  add(o,q){this.log.push(o);if(this.log.length>60)this.log.shift();if($('chat').classList.contains('show'))this.line(o);else if(!q){this.un++;pbadge()}},
- line(o,sys){if(!sys&&this.mutes.has(String(o.n).toLowerCase()))return;const l=$('chl'),d=document.createElement('div');if(o.a)d.className='a';if(o.r){const b=document.createElement('b');b.textContent='['+o.r.r+'] ';b.style.color=o.r.c;d.appendChild(b)}const n=document.createElement('b');n.textContent=(o.a?'📢 ':'')+o.n+': ';d.append(n,document.createTextNode(o.m));l.appendChild(d);l.scrollTop=1e9}};
+ line(o,sys){if(!sys&&this.mutes.has(String(o.n).toLowerCase()))return;const l=$('chl'),d=document.createElement('div');if(o.a)d.className='a';if(o.r){const b=document.createElement('b');b.textContent='['+o.r.r+'] ';b.style.color=o.r.c;d.appendChild(b)}const n=document.createElement('b');n.textContent=(o.a?'ANNOUNCE · ':'')+o.n+': ';d.append(n,document.createTextNode(o.m));l.appendChild(d);l.scrollTop=1e9}};
 const pbadge=()=>{const b=$('cb2');b.style.display=Chat.un?'inline':'none';b.textContent=Chat.un};
 function chatUI(){Chat.un=0;pbadge();$('chl').innerHTML='';Chat.log.forEach(o=>Chat.line(o));if(!Chat.p)Chat.start()}
 function sendChat(){const v=$('ci').value.trim();if(!v)return;$('ci').value='';
  if(v[0]=='/'){const[c,...a]=v.slice(1).split(/\s+/);if(c=='mute'||c=='unmute'){const n=(a[0]||'').toLowerCase();if(n){Chat.mutes[c=='mute'?'add':'delete'](n);localStorage.setItem('jv_mute',JSON.stringify([...Chat.mutes]));Chat.line({n:'System',m:(c=='mute'?'Muted ':'Unmuted ')+n},1)}return}
-  if(isAdm()){Chat.line({n:'Admin',m:runCmd(v)},1);return}}
+  if(isCmd()){Chat.line({n:'Admin',m:runCmd(v)},1);return}}
  Chat.say(v)}
 $('cs2').onclick=sendChat;$('ci').onkeydown=e=>{if(e.key=='Enter')sendChat()};
 window.h3=g=>{if(g=='play')mapCards();if(g=='chat')chatUI();if(g=='prem')premUI()};

@@ -48,3 +48,19 @@ body.ing.t #ctl,body.ing.cv #ctl,body.ed #ctl{display:block}
 #rotate{display:none;z-index:99;background:#000;font-size:22px}@media (orientation:portrait){body.t #rotate{display:flex}}
 @media (max-height:480px){h1{font-size:30px}.btn{padding:8px 14px}.panel{padding:12px;gap:6px}}
 .sks{background:none;backdrop-filter:none;justify-content:flex-end;align-items:flex-end}
+/* ===== Update 4 UI ===== */
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{transition:transform .12s,box-shadow .2s,filter .2s}.btn:hover{filter:brightness(1.12);box-shadow:0 8px 24px -8px var(--p)}.btn:active{transform:scale(.96)}
+.panel{backdrop-filter:blur(14px)}
+#u4bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:30;display:flex;gap:12px;align-items:center;padding:6px 14px;border-radius:99px;background:rgba(10,14,34,.7);border:1px solid var(--bd);backdrop-filter:blur(10px);font-size:13px;pointer-events:none}
+#u4bar:empty,#hud.show~#u4bar,#loading.show~#u4bar,#login.show~#u4bar{display:none}
+#u4bar b{color:var(--gold)}#u4bar .xp{width:70px;height:6px;background:#fff2;border-radius:9px;overflow:hidden}#u4bar .xp u{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2))}
+#u4bar .on{color:#6ee7a0}
+#u4hud{display:none;position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 44px);z-index:25;flex-direction:column;align-items:flex-start;gap:6px;max-width:60vw}
+#hud.show~#u4hud{display:flex}
+#u4hud{flex-flow:row wrap}.gb{width:42px;height:42px;border-radius:14px;border:1px solid var(--bd);background:rgba(10,14,34,.65);color:#fff;font-size:18px;backdrop-filter:blur(8px)}
+#gfeed{flex-basis:100%;display:flex;flex-direction:column;gap:2px;font-size:12px;pointer-events:none}#gfeed div{background:rgba(0,0,0,.45);padding:3px 8px;border-radius:8px;width:fit-content;max-width:100%;animation:f .3s}
+#gin{flex-basis:100%;gap:6px}#gci{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.55);color:#fff;user-select:text}
+.fr .st{opacity:.55;flex:1;min-width:90px;text-align:left}.fr .st.on{opacity:1;color:#6ee7a0}.fr .btn{padding:6px 10px;font-size:13px}
+.kv{display:flex;justify-content:space-between;width:100%;padding:6px 10px;border-radius:10px;background:var(--gl)}
+#tut p{font-size:16px;max-width:36ch}
