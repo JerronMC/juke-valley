@@ -23,7 +23,7 @@
 <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></symbol>
 </defs></svg><canvas id="c"></canvas><div id="toast"></div>
 <div id="loading" class="screen show"><h1>JUKE<b>VALLEY</b></h1><div class="bar"><i id="lbar"></i></div><p id="ltxt">Starting…</p><p id="lnet" class="dim"></p>
-<button id="tap" class="btn big" style="display:none">TAP TO START</button><p class="dim">Data saves &amp; made by DATARONN · Update 5 — BIG UPDATE</p></div>
+<button id="tap" class="btn big" style="display:none">TAP TO START</button><p class="dim">Data saves &amp; made by DATARONN · Update 5</p></div>
 <div id="login" class="screen"><div class="panel"><h1>JUKE<b>VALLEY</b></h1><input id="lu" placeholder="Username" maxlength="12" autocomplete="off"><input id="lp" type="password" placeholder="Password">
 <div class="row"><button id="si" class="btn">Sign in</button><button id="su" class="btn g">Create account</button><button id="gu" class="btn g">Guest</button></div><p id="lm" class="dim"></p><p class="dim">Saves stay on this device · DATARONN</p></div></div>
 <div id="menu" class="screen"><div class="panel wide"><h1>JUKE<b>VALLEY</b></h1><div class="pcard"><b id="rb"></b><span id="mi"></span></div>
@@ -32,29 +32,11 @@
 <button class="btn g" id="gift"><svg class="ic"><use href="#i-gift"/></svg> Daily gift</button><button class="btn gold" data-go="prem"><svg class="ic"><use href="#i-star"/></svg> Premium</button><button class="btn g" data-go="stu"><svg class="ic"><use href="#i-tool"/></svg> Studio</button><button class="btn g" data-go="set"><svg class="ic"><use href="#i-gear"/></svg> Settings</button>
 <button class="btn g" data-go="acc"><svg class="ic"><use href="#i-user"/></svg> Account</button><button class="btn r" id="badm" data-go="adm" style="display:none"><svg class="ic"><use href="#i-shield"/></svg> Admin</button><button class="btn g" id="out">⎋ Logout</button></div>
 <p class="dim">Blue = Runner · Red = Tagger · Data by DATARONN</p></div></div>
-<div id="play" class="screen"><div class="panel wide"><h2>Play</h2>
-<p class="dim">Map</p><div class="row" id="mp"></div>
-<p class="dim">Gamemode</p><div class="mode-grid" id="modes">
-<button data-v="classic" class="btn sel">Classic Tagger</button>
-<button data-v="basketball" class="btn">Basketball</button>
-<button data-v="volleyball" class="btn">Volleyball</button>
-<button data-v="huss" class="btn">Huss Run</button>
-<button data-v="race" class="btn">Car Race</button>
-<button data-v="ffa" class="btn">Free For All</button>
-<button data-v="practice" class="btn gold">Practice</button>
-</div>
-<div class="team-select">
-<p class="dim">Team Size</p>
-<div class="row chips" data-k="team"><button data-v="1" class="sel">1v1</button><button data-v="2">2v2</button><button data-v="3">3v3</button><button data-v="4">4v4</button><button data-v="5">5v5</button><button data-v="10">10v10</button></div>
-</div>
-<div class="timer-box">
-<p class="dim">Custom Timer (seconds, 30-600)</p>
-<input id="ctimer" type="number" min="30" max="600" value="90" style="width:120px">
-</div>
+<div id="play" class="screen"><div class="panel wide"><h2>Play</h2><p class="dim">Map</p><div class="row" id="mp"></div>
+<p class="dim">Mode</p><div class="row chips" data-k="mode"><button data-v="classic" class="sel">Classic (Tagger vs Runners)</button><button data-v="ffa">Free For All</button></div>
 <p class="dim">Bot difficulty</p><div class="row chips" data-k="diff"><button data-v="easy">Easy</button><button data-v="normal" class="sel">Normal</button><button data-v="hard">Hard</button></div>
-<p class="dim">Your role</p><div class="row chips" data-k="role"><button data-v="runner">Runner / Blue</button><button data-v="tagger">Tagger / Red</button><button data-v="random" class="sel">Random</button></div>
-<div class="row"><button class="btn big" id="bot">Play vs Bots</button><button class="btn" data-go="friends">Friends Room</button><button class="btn gold" data-o="online">Online Match</button></div>
-<button class="btn g" data-go="menu">Back</button></div></div>
+<p class="dim">Your role (Classic)</p><div class="row chips" data-k="role"><button data-v="runner">Runner</button><button data-v="tagger">Tagger</button><button data-v="random" class="sel">Random</button></div>
+<div class="row"><button class="btn" id="bot">Play vs Bots</button><button class="btn" data-go="friends">Friends (Code)</button><button class="btn" data-o="1v1">1v1 Match</button><button class="btn r" data-o="rank">Rank 5v5</button><button class="btn gold" data-o="ffa">FFA Online</button></div><button class="btn g" data-go="menu">Back</button></div></div>
 <div id="friends" class="screen"><div class="panel"><h2>Friends room</h2><p class="dim">Uses the mode chosen on the Play screen</p><button class="btn" id="gen">Generate code</button><div class="row"><input id="jc" placeholder="CODE" maxlength="5" style="text-transform:uppercase;width:110px"><button class="btn" id="join">Join</button></div><button class="btn g" data-go="play">Back</button></div></div>
 <div id="lobby" class="screen"><div class="panel"><h2 id="lt"></h2><p id="ls"></p><ul id="lp2"></ul><div class="row"><button class="btn" id="go">Start</button><button class="btn g" id="lv">Leave</button></div></div></div>
 <div id="skin" class="screen"><div class="panel"><h2>Skins</h2><p class="dim">Skin</p><div class="row" id="s1"></div><p class="dim">Pants</p><div class="row" id="s2"></div><p class="dim">Accent</p><div class="row" id="s3"></div><p class="dim">Hat</p><div class="row" id="s4"></div><button class="btn g" data-go="menu">Back</button></div></div>
