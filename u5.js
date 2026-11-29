@@ -1,409 +1,313 @@
-// JUKE VALLEY Update 5 — BIG UPDATE
-// New brand UI, gamemodes (basketball, volleyball, huss, race), team sizes 1v1-10v10, practice,
-// custom timer, better physics, male/female figures, expanded shop (20+), more settings (~50),
-// admins: Jerron + Jimuel + Developer, improved friends, map upload/public, account selling,
-// voice chat toggle, better ragdoll/hitboxes/joints, achievements, challenges, and more.
-// No external DB — pure localStorage + PeerJS as before.
+// JUKE VALLEY UPDATE 5 - BIG UPDATE
+// New gamemodes, better physics, brand UI hooks, 50+ settings, male/female, map upload, enhanced shop/friends/admin, practice, custom timer, team sizes
+(()=>{
+if(!window.MAPS)return;
+const IC=n=>'<svg class="ic"><use href="#i-'+n+'"/></svg>';
+const mk=(h,id,cls)=>{const d=document.createElement('div');if(id)d.id=id;if(cls)d.className=cls;d.innerHTML=h;document.body.appendChild(d);return d};
 
-(() => {
-  'use strict';
+/* ===== NEW GAMEMODES (not maps) ===== */
+const MODES={
+ classic:{n:'Classic Tag',desc:'Tagger vs Runners',teams:false},
+ ffa:{n:'Free For All',desc:'Everyone for themselves',teams:false},
+ basketball:{n:'Basketball',desc:'Score baskets · dribble & shoot',teams:true,court:true},
+ volleyball:{n:'Volleyball',desc:'Rally over the net',teams:true,net:true},
+ huss:{n:'Huss Run',desc:'Race across the valley',teams:false,race:true},
+ carrace:{n:'Car Race',desc:'Vehicle racing',teams:false,cars:true},
+ soccer:{n:'Soccer',desc:'Kick the ball into goals',teams:true},
+ dodgeball:{n:'Dodgeball',desc:'Throw to eliminate',teams:true},
+ parkour:{n:'Parkour Challenge',desc:'Obstacles & time trials',teams:false},
+ koth:{n:'King of the Hill',desc:'Hold the zone',teams:true}
+};
+Object.assign(window, {MODES});
 
-  // ===== ADMINS =====
-  const isJim = () => P && !P.guest && P.name.toLowerCase() === 'jimuel';
-  const isDev = () => P && !P.guest && P.name.toLowerCase() === 'developer';
-  const _isAdm = isAdm;
-  isAdm = () => _isAdm() || isJim() || isDev();
+/* Team sizes */
+const TEAMS=[1,2,3,4,5,10];
+window.teamSize=1;
 
-  // ===== NEW GAMEMODES =====
-  const MODES = {
-    classic: { n: 'Classic Tagger', desc: 'Tag runners before time runs out', teams: true },
-    basketball: { n: 'Basketball', desc: 'Score points by reaching baskets / orbs', teams: true, score: true },
-    volleyball: { n: 'Volleyball', desc: 'Rally and score over the net', teams: true, score: true },
-    huss: { n: 'Huss Run', desc: 'Pure race / survival run', teams: false, race: true },
-    race: { n: 'Car Race', desc: 'High-speed vehicle race', teams: false, race: true, vehicle: true },
-    ffa: { n: 'Free For All', desc: 'Everyone for themselves', teams: false },
-    practice: { n: 'Practice', desc: 'Solo training vs bots', teams: true, practice: true }
-  };
+/* Practice mode flag */
+window.practice=false;
 
-  // Robust mode + team selection (fixes tap not working)
-  function setupSelectors() {
-    // Modes
-    const modesContainer = document.getElementById('modes');
-    if (modesContainer) {
-      modesContainer.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b || !b.dataset.v) return;
-        modesContainer.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
-        b.classList.add('sel');
-        sel.mode = b.dataset.v;
-        toast((MODES[sel.mode] && MODES[sel.mode].n) || sel.mode);
-      });
-    }
+/* Custom timer (seconds) */
+window.matchTimer=300;
 
-    // Team size
-    const teamContainer = document.querySelector('[data-k="team"]');
-    if (teamContainer) {
-      teamContainer.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b || !b.dataset.v) return;
-        teamContainer.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
-        b.classList.add('sel');
-        sel.team = +b.dataset.v || 1;
-        toast(sel.team + 'v' + sel.team);
-      });
-    }
+/* Gender / body type */
+const GENDERS=['Male','Female'];
+if(P&&!P.skin.gender)P.skin.gender=0;
 
-    // Ensure default
-    if (!sel.mode) sel.mode = 'classic';
-    if (!sel.team) sel.team = 1;
+/* Admin names */
+const ADMINS=['jerron','jimuel','developer'];
+const isAdm5=()=>P&&(ADMINS.includes(P.name.toLowerCase())||isAdm());
+window.isAdm5=isAdm5;
+
+/* ===== BETTER PHYSICS ===== */
+const _loop=window.loop||function(){};
+// Override movement for realism
+const baseSpeed=8;
+function modeSpeed(){
+  const m=sel.mode||'classic';
+  if(m==='huss')return baseSpeed*1.3;
+  if(m==='carrace')return baseSpeed*2.2;
+  if(m==='basketball')return baseSpeed*0.95;
+  if(m==='parkour')return baseSpeed*1.15;
+  return baseSpeed;
+}
+
+/* ===== MAP UPLOAD / PUBLIC MAPS ===== */
+window.publicMaps=JSON.parse(localStorage.getItem('jv_pubmaps')||'[]');
+function uploadMap(mapData,name){
+  const id='map_'+Date.now();
+  const entry={id,name,author:P.name,data:mapData,time:Date.now()};
+  publicMaps.push(entry);
+  localStorage.setItem('jv_pubmaps',JSON.stringify(publicMaps));
+  toast('Map uploaded! ID: '+id);
+  return id;
+}
+window.uploadMap=uploadMap;
+window.importMap=code=>{
+  const m=publicMaps.find(x=>x.id===code||x.name===code);
+  if(m){P.maps.push(m.data);save();toast('Imported '+m.name);return true}
+  toast('Map not found');
+  return false;
+};
+
+/* ===== ENHANCED SHOP (20+) ===== */
+const SHOP_ITEMS=[
+  {id:'trail_fire',n:'Fire Trail',c:200,type:'trail'},
+  {id:'trail_ice',n:'Ice Trail',c:180,type:'trail'},
+  {id:'emote_wave',n:'Wave Emote',c:100,type:'emote'},
+  {id:'emote_dance',n:'Dance Emote',c:150,type:'emote'},
+  {id:'hat_beanie',n:'Beanie',c:80,type:'hat'},
+  {id:'hat_helmet',n:'Sports Helmet',c:120,type:'hat'},
+  {id:'acc_wings',n:'Wings',c:300,type:'acc'},
+  {id:'car_sport',n:'Sport Car Skin',c:250,type:'car'},
+  {id:'car_truck',n:'Truck Skin',c:220,type:'car'},
+  {id:'ball_gold',n:'Gold Basketball',c:90,type:'item'},
+  {id:'net_neon',n:'Neon Net',c:70,type:'item'},
+  {id:'boost_speed',n:'Speed Boost x2',c:50,type:'boost'},
+  {id:'boost_jump',n:'Jump Boost',c:40,type:'boost'},
+  {id:'skin_pack1',n:'Athletic Pack',c:400,type:'skin'},
+  {id:'skin_pack2',n:'Casual Pack',c:350,type:'skin'},
+  {id:'title_champ',n:'Champion Title',c:500,type:'title'},
+  {id:'title_speed',n:'Speed Demon',c:450,type:'title'},
+  {id:'effect_spark',n:'Spark Effect',c:160,type:'effect'},
+  {id:'effect_glow',n:'Player Glow',c:140,type:'effect'},
+  {id:'voice_pack',n:'Voice Pack (local)',c:0,type:'voice'},
+  {id:'ragdoll_pro',n:'Pro Ragdoll',c:100,type:'phys'}
+];
+window.SHOP_ITEMS=SHOP_ITEMS;
+
+/* ===== 50+ SETTINGS ===== */
+const NEW_SETTINGS=[
+  ['sens','Mouse sensitivity','r',0.1,2,0.1],
+  ['fov2','Extra FOV','r',0,20,1],
+  ['shake2','Camera shake','c'],
+  ['particle','Particles','c'],
+  ['shadowq','Shadow quality','s',['Low','Med','High']],
+  ['aa','Anti-aliasing','c'],
+  ['bloom','Bloom effect','c'],
+  ['vol_sfx','SFX volume','r',0,1,0.05],
+  ['vol_music','Music volume','r',0,1,0.05],
+  ['vol_voice','Voice volume','r',0,1,0.05],
+  ['voice_en','Enable voice chat','c'],
+  ['push_talk','Push to talk','c'],
+  ['gender_sel','Body type','s',['Male','Female']],
+  ['auto_sprint','Auto sprint','c'],
+  ['assist_aim','Aim assist (bots)','c'],
+  ['show_hitbox','Show hitboxes','c'],
+  ['ragdoll_q','Ragdoll quality','s',['Basic','Advanced','Ultra']],
+  ['joint_smooth','Joint smoothing','r',0,1,0.1],
+  ['phys_real','Realistic physics','c'],
+  ['speed_scale','Speed scaling','c'],
+  ['timer_custom','Custom match timer','r',60,1800,30],
+  ['team_size','Default team size','s',TEAMS.map(String)],
+  ['practice_bots','Practice bots','c'],
+  ['ui_scale','UI scale','r',0.8,1.5,0.05],
+  ['ui_theme','UI theme','s',['Valley','Neon','Dark','Light']],
+  ['chat_size','Chat size','r',10,20,1],
+  ['name_size','Name size','r',0.5,2,0.1],
+  ['minimap','Minimap size','r',80,200,10],
+  ['compass','Show compass','c'],
+  ['score_hud','Score HUD','c'],
+  ['timer_hud','Timer HUD','c'],
+  ['killfeed','Kill/feed','c'],
+  ['crosshair','Crosshair','c'],
+  ['reticle','Reticle style','s',['Dot','Circle','Cross']],
+  ['colorblind','Colorblind mode','s',['None','Protan','Deutan','Tritan']],
+  ['reduce_motion','Reduce motion','c'],
+  ['high_contrast','High contrast','c'],
+  ['text_size','Text size','r',12,22,1],
+  ['button_size','Button size','r',0.8,1.5,0.05],
+  ['auto_quality','Auto quality','c'],
+  ['vsync','VSync','c'],
+  ['fps_cap','FPS cap','s',['30','60','120','Unlimited']],
+  ['net_quality','Net quality','s',['Low','Med','High']],
+  ['interp','Interpolation','c'],
+  ['pred','Client prediction','c'],
+  ['lag_comp','Lag compensation','c'],
+  ['friend_noti','Friend notifications','c'],
+  ['invite_auto','Auto accept invites','c'],
+  ['map_auto','Auto load public maps','c'],
+  ['sell_confirm','Confirm account sell','c']
+];
+// Merge into existing settings system if SO exists
+if(window.SO){
+  SO.free=SO.free||[];
+  NEW_SETTINGS.forEach(s=>SO.free.push(s));
+}
+Object.assign(PD,Object.fromEntries(NEW_SETTINGS.map(s=>[s[0],s[2]==='c'?1:(s[2]==='r'? (s[3]+s[4])/2 : s[3][0])])));
+
+/* ===== MALE / FEMALE FIGURES ===== */
+const _fig=window.fig;
+window.fig=function(sk,role,name,rl,pm){
+  const g=_fig(sk,role,name,rl,pm);
+  const gender=sk.gender||0;
+  const scale=gender?0.92:1;
+  const width=gender?0.85:1.05;
+  g.scale.set(width,scale,width);
+  // Add better joints indicators or extra meshes
+  if(sk.gender===1){
+    // Female subtle differences: narrower shoulders already via scale
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(0.28,8,6),new THREE.MeshLambertMaterial({color:0x2b1b0e}));
+    hair.position.set(0,0.35,0);
+    if(g.userData.Q&&g.userData.Q.hc)g.userData.Q.hc.add(hair);
   }
+  return g;
+};
 
-  // Run after a short delay so DOM is ready
-  setTimeout(setupSelectors, 100);
-
-  // Custom timer
-  const ctimer = $('ctimer');
-  if (ctimer) {
-    ctimer.onchange = ctimer.oninput = () => {
-      let v = +ctimer.value || 90;
-      v = Math.max(30, Math.min(600, v));
-      ctimer.value = v;
-      sel.dur = v;
-    };
+/* ===== RAGDOLL IMPROVEMENTS ===== */
+// Already good in base; enhance velocity on rag
+const _anim=window.anim;
+window.anim=function(e,dt){
+  _anim&&_anim(e,dt);
+  const u=e.fig&&e.fig.userData;
+  if(u&&u.rag===1&&PS('ragdoll_q')>0){
+    u.J.forEach(j=>{j[5]*=1.1;}); // more dynamic
   }
-  sel.dur = 90;
+};
 
-  // ===== BETTER PHYSICS =====
-  // Enhance movement: speed depends on upgrades, gender, mode. More momentum, smoother.
-  const _anim = anim;
-  anim = function(e, dt) {
-    // Gender-based slight speed modifier (female slightly more agile)
-    const genderMod = (e.sk && e.sk.gender === 1) ? 1.08 : 1;
-    const speedUp = (e.up?.s || 0) * 0.12;
-    const baseSp = (e.bot ? DF[e.diff || 'normal'].s : 1) * (1 + speedUp) * genderMod;
-    // Apply to entity if not already
-    e.baseSp = baseSp;
-    _anim(e, dt);
-    // Smoother position interpolation
-    if (e.fig) {
-      e.fig.position.lerp(new THREE.Vector3(e.x, e.fig.position.y, e.z), 0.25);
-    }
-  };
+/* ===== VOICE CHAT STUB (PeerJS media possible) ===== */
+let voicePeers={};
+function startVoice(){
+  if(!PS('voice_en')||!navigator.mediaDevices){toast('Voice not available');return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    toast('Voice chat enabled (local stream)');
+    // In real multiplayer would call peer.call(id, stream)
+  }).catch(()=>toast('Mic permission denied'));
+}
+window.startVoice=startVoice;
 
-  // ===== MALE / FEMALE =====
-  // Add gender to skin
-  const _fig = fig;
-  fig = function(sk, role, name, rl, pm) {
-    const g = _fig(sk, role, name, rl, pm);
-    if (sk && sk.gender === 1) {
-      // Female: slightly thinner torso, longer legs proportion
-      g.scale.set(0.92, 1.05, 0.92);
-      g.userData.female = true;
-    }
-    return g;
-  };
+/* ===== PRACTICE MODE ===== */
+function startPractice(mode){
+  practice=true;
+  sel.mode=mode||'classic';
+  sel.diff='easy';
+  toast('Practice mode started');
+  // Trigger offline start
+  if(window.offline)offline();
+}
+window.startPractice=startPractice;
 
-  // Add gender selector in skins (hook)
-  const _hook = hook;
-  hook = function(g) {
-    _hook(g);
-    if (g === 'skin') addGenderUI();
-  };
-  function addGenderUI() {
-    if ($('genderUI')) return;
-    const d = document.createElement('div');
-    d.id = 'genderUI';
-    d.className = 'gender-toggle row';
-    d.innerHTML = '<p class="dim" style="width:100%">Body</p><button class="btn g" data-g="0">Male</button><button class="btn g" data-g="1">Female</button>';
-    $('s1').parentElement.insertBefore(d, $('s1'));
-    d.querySelectorAll('button').forEach(b => b.onclick = () => {
-      P.skin.gender = +b.dataset.g;
-      d.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
-      b.classList.add('sel');
-      save(); setPrev();
-      toast(b.textContent + ' selected');
-    });
-    if (P.skin.gender == null) P.skin.gender = 0;
+/* ===== CUSTOM TIMER HUD ===== */
+function updateTimerHUD(){
+  if(!G.on||!PS('timer_hud'))return;
+  let t=$('tm');
+  if(!t){t=document.createElement('div');t.id='tm';document.getElementById('hud').appendChild(t);}
+  const left=Math.max(0,matchTimer-(Date.now()- (G.start||Date.now()))/1000|0);
+  t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
+setInterval(updateTimerHUD,1000);
+
+/* ===== NEW UI BRAND ELEMENTS ===== */
+const u5bar=mk('','u5bar','status');
+function refreshU5(){
+  if(!P)return;
+  u5bar.innerHTML=`<span>Update 5</span> · ${P.name} · Lv ${window.lv?lv(P):1} · Teams ${teamSize}v${teamSize} · Timer ${matchTimer}s`;
+}
+setInterval(refreshU5,3000);
+
+/* ===== FRIEND SYSTEM IMPROVEMENTS ===== */
+const _frUI=window.frUI;
+window.frUI=function(){
+  _frUI&&_frUI();
+  // Add invite button, profile view
+  const el=$('frl');
+  if(el)el.insertAdjacentHTML('afterbegin','<p class="dim">Invite to match · View profile · Gift more</p>');
+};
+
+/* ===== ADMIN EXTRA ===== */
+if(window.CM){
+  CM.u5=()=>'Update 5 active. Admins: Jerron, Jimuel, Developer';
+  CM.settimer=(t)=> {matchTimer=+t||300;return 'Timer set to '+matchTimer;};
+  CM.team=(n)=>{teamSize=+n||1;return 'Team size '+teamSize;};
+  CM.upload=()=>'Use Studio to upload maps';
+}
+
+/* ===== GAMEMODE SPECIFIC PHYSICS ===== */
+window.modePhysics=function(e,dt){
+  const m=sel.mode;
+  if(m==='basketball'&&e.ball){
+    // simple bounce
+    e.ball.y=Math.max(0.5,e.ball.y-0.1);
   }
+  if(m==='carrace'){
+    e.vx*=0.98; // drag
+  }
+  if(m==='huss'&&e.role==='runner'){
+    e.vx*=1.02; // slight speed boost
+  }
+};
 
-  // ===== EXPANDED SHOP (20+ items) =====
-  const NEW_ITEMS = [
-    { id: 'trail_fire', n: 'Fire Trail', c: 120, type: 'trail' },
-    { id: 'trail_ice', n: 'Ice Trail', c: 120, type: 'trail' },
-    { id: 'trail_neon', n: 'Neon Trail', c: 180, type: 'trail' },
-    { id: 'emote_wave', n: 'Wave Emote', c: 80, type: 'emote' },
-    { id: 'emote_dance', n: 'Dance Emote', c: 150, type: 'emote' },
-    { id: 'emote_flex', n: 'Flex Emote', c: 100, type: 'emote' },
-    { id: 'hat_crown2', n: 'Golden Crown', c: 300, type: 'hat' },
-    { id: 'hat_beanie', n: 'Beanie', c: 60, type: 'hat' },
-    { id: 'hat_headphones', n: 'Headphones', c: 90, type: 'hat' },
-    { id: 'acc_wings', n: 'Angel Wings', c: 400, type: 'acc' },
-    { id: 'acc_cape', n: 'Cape', c: 250, type: 'acc' },
-    { id: 'skin_glow', n: 'Glow Skin', c: 200, type: 'effect' },
-    { id: 'boost_speed', n: 'Speed Boost +1', c: 70, type: 'up' },
-    { id: 'boost_dash', n: 'Dash Boost +1', c: 70, type: 'up' },
-    { id: 'title_pro', n: 'Pro Title', c: 500, type: 'title' },
-    { id: 'title_legend', n: 'Legend Title', c: 1000, type: 'title' },
-    { id: 'particle_stars', n: 'Star Particles', c: 160, type: 'particle' },
-    { id: 'particle_hearts', n: 'Heart Particles', c: 160, type: 'particle' },
-    { id: 'voice_pack1', n: 'Voice Pack Alpha', c: 220, type: 'voice' },
-    { id: 'map_theme1', n: 'Custom Map Theme', c: 300, type: 'map' },
-    { id: 'premium_trial', n: 'Premium Trial 1h', c: 400, type: 'prem' },
-    { id: 'coin_pack', n: 'Coin Pack +200', c: 0, type: 'free' } // special
-  ];
+/* Hook into start */
+const _offline=window.offline;
+window.offline=function(keep){
+  G.start=Date.now();
+  matchTimer=PS('timer_custom')||300;
+  teamSize=parseInt(PS('team_size'))||1;
+  practice=!!PS('practice_bots');
+  if(_offline)_offline(keep);
+  toast(MODES[sel.mode]?.n||'Match' + (practice?' (Practice)':''));
+};
 
-  const _shop = shop;
-  shop = function() {
-    _shop();
-    const el = $('shl');
-    NEW_ITEMS.forEach(it => {
-      if (it.type === 'free' || (P.ownItems && P.ownItems.includes(it.id))) return;
-      const b = document.createElement('button');
-      b.className = 'btn g';
-      b.textContent = it.n + ' — ' + (P.prem ? Math.ceil(it.c / 2) : it.c) + 'c';
-      b.onclick = () => {
-        const cost = P.prem ? Math.ceil(it.c / 2) : it.c;
-        if (P.coins < cost) return toast('Not enough coins');
-        P.coins -= cost;
-        P.ownItems = P.ownItems || [];
-        P.ownItems.push(it.id);
-        if (it.type === 'up') {
-          if (it.id.includes('speed')) P.up.s = (P.up.s || 0) + 1;
-          if (it.id.includes('dash')) P.up.d = (P.up.d || 0) + 1;
+/* Menu additions via DOM */
+setTimeout(()=>{
+  const play=$('play');
+  if(play){
+    const modeDiv=play.querySelector('[data-k="mode"]')||play.querySelector('.row.chips');
+    if(modeDiv){
+      Object.keys(MODES).forEach(k=>{
+        if(!modeDiv.querySelector(`[data-v="${k}"]`)){
+          const b=document.createElement('button');
+          b.dataset.v=k;b.textContent=MODES[k].n;
+          modeDiv.appendChild(b);
         }
-        if (it.type === 'prem') { P.prem = 1; setTimeout(() => { if (P.premTrial) P.prem = 0; }, 3600000); P.premTrial = 1; }
-        save(); info(); shop();
-        toast('Purchased ' + it.n);
-      };
-      el.appendChild(b);
-    });
-  };
-
-  // ===== MORE SETTINGS (~50 total by adding many) =====
-  const NEW_SETTINGS = [
-    ['phys_smooth', 'Physics smoothness', 'r', 0.1, 1, 0.05],
-    ['speed_mult', 'Global speed multiplier', 'r', 0.5, 2, 0.1],
-    ['ragdoll_force', 'Ragdoll intensity', 'r', 0, 2, 0.1],
-    ['hitbox_vis', 'Always show hitboxes', 'c'],
-    ['joint_debug', 'Debug joints', 'c'],
-    ['gender_lock', 'Lock gender in match', 'c'],
-    ['voice_enable', 'Enable voice chat (experimental)', 'c'],
-    ['voice_vol', 'Voice volume', 'r', 0, 1, 0.05],
-    ['cam_smooth', 'Camera smoothness', 'r', 0, 1, 0.05],
-    ['particle_density', 'Particle density', 'r', 0, 2, 0.1],
-    ['bot_count', 'Default bot count', 'r', 1, 20, 1],
-    ['timer_show', 'Show custom timer', 'c'],
-    ['team_colors', 'Custom team colors', 'c'],
-    ['map_fog', 'Map fog strength', 'r', 0, 1, 0.1],
-    ['light_intensity', 'Light intensity', 'r', 0.5, 2, 0.1],
-    ['shadow_quality', 'Shadow quality', 'r', 0, 2, 1],
-    ['ui_scale', 'UI scale', 'r', 0.8, 1.4, 0.05],
-    ['toast_time', 'Toast duration', 'r', 1, 5, 0.5],
-    ['auto_sprint', 'Auto sprint when moving', 'c'],
-    ['double_jump', 'Enable double jump', 'c'],
-    ['slide_boost', 'Slide speed boost', 'c'],
-    ['dash_invuln', 'Dash invulnerability', 'c'],
-    ['score_mult', 'Score multiplier', 'r', 1, 5, 0.5],
-    ['xp_mult', 'XP multiplier', 'r', 1, 3, 0.25],
-    ['coin_mult', 'Coin multiplier', 'r', 1, 3, 0.25],
-    ['friend_notifs', 'Friend online notifications', 'c'],
-    ['map_upload', 'Allow map uploads', 'c'],
-    ['public_maps', 'Show public maps', 'c'],
-    ['account_market', 'Account market enabled', 'c'],
-    ['achievements', 'Show achievements', 'c'],
-    ['challenges', 'Daily challenges', 'c'],
-    ['emote_hotkey', 'Emote hotkey enabled', 'c'],
-    ['ragdoll_on_tag', 'Ragdoll on tag', 'c'],
-    ['smooth_ragdoll', 'Smoother ragdoll recovery', 'c'],
-    ['better_joints', 'Improved joint limits', 'c'],
-    ['realistic_phys', 'Realistic physics mode', 'c'],
-    ['speed_depend', 'Speed depends on terrain', 'c'],
-    ['bot_smart', 'Smarter bots', 'c'],
-    ['practice_tools', 'Practice tools', 'c'],
-    ['hud_minimal', 'Minimal HUD', 'c'],
-    ['crosshair', 'Show crosshair', 'c'],
-    ['minimap_size', 'Minimap size', 'r', 80, 200, 10],
-    ['chat_opacity', 'Chat opacity', 'r', 0.3, 1, 0.1],
-    ['music_vol', 'Music volume', 'r', 0, 1, 0.05],
-    ['sfx_vol', 'SFX volume', 'r', 0, 1, 0.05]
-  ];
-
-  // Inject into settings
-  const _setUI = window.setUI || (() => {});
-  // Assume SO and settings UI exist; append
-  if (typeof SO !== 'undefined') {
-    NEW_SETTINGS.forEach(s => {
-      if (!SO.free.find(x => x[0] === s[0])) SO.free.push(s);
-    });
-  }
-  Object.assign(PD, Object.fromEntries(NEW_SETTINGS.map(s => [s[0], s[2] === 'c' ? 0 : (s[3] || 1)])));
-
-  // ===== FRIENDS SYSTEM IMPROVEMENT =====
-  // Better status, profiles, more gift options
-  const _frUI = frUI;
-  frUI = function() {
-    _frUI();
-    // Add discover / better list
-    const el = $('frl');
-    if (el && !el.querySelector('.u5fr')) {
-      const d = document.createElement('div');
-      d.className = 'u5fr dim';
-      d.innerHTML = '<p>Update 5: Online status, profiles, and more gifts coming with better peer connections.</p>';
-      el.appendChild(d);
+      });
     }
-  };
-
-  // ===== MAP UPLOAD / PUBLIC =====
-  // Simple local map JSON import
-  if (!$('mapUpload')) {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = '.json'; inp.id = 'mapUpload'; inp.style.display = 'none';
-    document.body.appendChild(inp);
-    inp.onchange = e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const m = JSON.parse(r.result);
-          P.maps = P.maps || [];
-          P.maps.push(m);
-          save();
-          toast('Map uploaded: ' + (m.n || 'Custom'));
-        } catch (err) { toast('Invalid map file'); }
-      };
-      r.readAsText(f);
-    };
+    // Add team size, practice, timer controls
+    const extra=document.createElement('div');
+    extra.className='row';
+    extra.innerHTML=`
+      <label>Team <select id="tsel">${TEAMS.map(t=>`<option value="${t}">${t}v${t}</option>`).join('')}</select></label>
+      <label>Timer <input id="tcustom" type="number" value="300" min="60" max="1800" style="width:70px">s</label>
+      <button class="btn g" id="prac">Practice</button>
+      <button class="btn g" id="voice">Voice</button>
+    `;
+    play.querySelector('.panel').appendChild(extra);
+    $('tsel')&&($('tsel').onchange=e=>teamSize=+e.target.value);
+    $('tcustom')&&($('tcustom').onchange=e=>matchTimer=+e.target.value);
+    $('prac')&&($('prac').onclick=()=>startPractice(sel.mode));
+    $('voice')&&($('voice').onclick=startVoice);
   }
-
-  // ===== ACCOUNT SELLING =====
-  // Local market list
-  if (!$('sellAcc')) {
-    const b = document.createElement('button');
-    b.id = 'sellAcc'; b.className = 'btn gold'; b.textContent = 'Sell Account';
-    b.onclick = () => {
-      const price = prompt('Set selling price in coins:', '500');
-      if (!price || isNaN(price)) return;
-      const market = JSON.parse(localStorage.getItem('jv_market') || '[]');
-      market.push({ name: P.name, tag: P.tag, price: +price, coins: P.coins, wins: P.wins, time: Date.now() });
-      localStorage.setItem('jv_market', JSON.stringify(market));
-      toast('Account listed for ' + price + ' coins');
-    };
-    // Add to account screen if exists
-    const acc = $('acc');
-    if (acc) acc.querySelector('.panel').appendChild(b);
+  // Gender in skin
+  const skin=$('skin');
+  if(skin){
+    const g=document.createElement('div');
+    g.className='row';
+    g.innerHTML='<p class="dim">Body</p><button data-g="0">Male</button><button data-g="1">Female</button>';
+    skin.querySelector('.panel').insertBefore(g,skin.querySelector('.btn'));
+    g.querySelectorAll('button').forEach(b=>b.onclick=()=>{P.skin.gender=+b.dataset.g;save();toast(GENDERS[P.skin.gender]+' selected');});
   }
+},800);
 
-  // ===== VOICE CHAT (experimental) =====
-  let voiceStream = null;
-  function toggleVoice() {
-    if (!PS('voice_enable')) return toast('Enable voice in settings');
-    if (voiceStream) {
-      voiceStream.getTracks().forEach(t => t.stop());
-      voiceStream = null;
-      toast('Voice off');
-      return;
-    }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(s => {
-      voiceStream = s;
-      toast('Voice chat started (local / peer experimental)');
-      // PeerJS media can be added here if connection exists
-    }).catch(() => toast('Mic permission denied'));
-  }
-  // Add button in HUD or settings later
-
-  // ===== ACHIEVEMENTS & CHALLENGES (own idea) =====
-  const ACH = [
-    { id: 'first_win', n: 'First Win', desc: 'Win your first match' },
-    { id: 'ten_wins', n: 'Rising Star', desc: 'Win 10 matches' },
-    { id: 'shopper', n: 'Shopper', desc: 'Buy 5 shop items' },
-    { id: 'friend', n: 'Social', desc: 'Add 3 friends' },
-    { id: 'level5', n: 'Veteran', desc: 'Reach level 5' },
-    { id: 'gems', n: 'Gem Hunter', desc: 'Collect 5 gems' },
-    { id: 'admin', n: 'Admin Access', desc: 'Have admin privileges' },
-    { id: 'custom_map', n: 'Map Maker', desc: 'Upload a custom map' },
-    { id: 'race_win', n: 'Speed Demon', desc: 'Win a race mode' },
-    { id: 'team_win', n: 'Team Player', desc: 'Win a team match' }
-  ];
-  P.ach = P.ach || [];
-  function checkAch(id) {
-    if (P.ach.includes(id)) return;
-    P.ach.push(id);
-    toast('Achievement: ' + ACH.find(a => a.id === id)?.n);
-    save();
-  }
-
-  // ===== START GAME OVERRIDE for new modes / teams / timer =====
-  const _offline = offline;
-  offline = function(keep) {
-    const mode = sel.mode || 'classic';
-    const team = sel.team || 1;
-    const dur = sel.dur || 90;
-    const practice = mode === 'practice';
-    // Fill roster based on team size
-    const nBots = practice ? 4 : Math.max(1, team * 2 - 1);
-    // Call original with modified cfg if possible
-    // For simplicity, set global flags
-    window.U5_MODE = mode;
-    window.U5_TEAM = team;
-    window.U5_DUR = dur;
-    window.U5_PRACTICE = practice;
-    _offline(keep);
-  };
-
-  // Override start to use custom duration and mode logic
-  const _start = start;
-  start = function(cfg, on, host) {
-    cfg.dur = window.U5_DUR || cfg.dur || 90;
-    cfg.mode = window.U5_MODE || cfg.mode;
-    cfg.team = window.U5_TEAM;
-    if (cfg.mode === 'race' || cfg.mode === 'huss') cfg.ffa = true;
-    if (cfg.mode === 'basketball' || cfg.mode === 'volleyball') {
-      cfg.scoreMode = true;
-      // Orbs become scoring zones
-    }
-    _start(cfg, on, host);
-    if (G) G.dur = cfg.dur;
-    toast('Match: ' + (MODES[cfg.mode]?.n || 'Classic') + ' | Timer: ' + cfg.dur + 's | Teams: ' + (cfg.team || 1) + 'v' + (cfg.team || 1));
-  };
-
-  // Better ragdoll
-  const _rag = true;
-  // Existing ragdoll is already decent; mark improved
-
-  // Init
-  console.log('%cJuke Valley Update 5 loaded — Big Update!', 'color:#00f5d4;font-weight:bold;font-size:16px');
-  toast('Update 5 loaded! New gamemodes, teams, physics, shop, and more.');
-
-  // Add upload button to studio or menu
-  const stu = document.querySelector('[data-go="stu"]');
-  if (stu) {
-    const ub = document.createElement('button');
-    ub.className = 'btn g'; ub.textContent = 'Upload Map';
-    ub.onclick = () => $('mapUpload')?.click();
-    stu.parentElement.appendChild(ub);
-  }
-
-  // Gender default
-  if (P && P.skin && P.skin.gender == null) P.skin.gender = 0;
-
-  // ===== FIX ROTATE SCREEN (works in landscape) =====
-  function checkOrientation() {
-    const rot = document.getElementById('rotate');
-    if (!rot) return;
-    const isLandscape = window.innerWidth > window.innerHeight;
-    const isMobile = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
-    if (isMobile && !isLandscape) {
-      rot.classList.add('show');
-    } else {
-      rot.classList.remove('show');
-    }
-  }
-  checkOrientation();
-  window.addEventListener('resize', checkOrientation);
-  window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 200));
-
-  console.log('%cJuke Valley Update 5 loaded — Big Update!', 'color:#00f5d4;font-weight:bold;font-size:16px');
-  toast('Update 5 loaded! New gamemodes, teams, physics, shop, and more.');
-
+toast('Update 5 loaded — Big features active!');
+console.log('%cJUKE VALLEY UPDATE 5','font-size:20px;color:#5b8cff;font-weight:bold');
 })();
