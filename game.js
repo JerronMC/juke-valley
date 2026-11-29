@@ -33,7 +33,7 @@ const shk=a=>{if(PS('shk'))shake=Math.max(shake,a)};
  while(sh<97)await new Promise(r=>setTimeout(r,50));$('tap').style.display='';
 })();
 $('tap').onclick=()=>{fs();const s=localStorage.getItem('jv_s'),u=U();if(s&&u[s]){P=u[s].d;enter()}else show('login')};
-async function fs(){if(!T)return;try{const d=document.documentElement;if(!document.fullscreenElement)await(d.requestFullscreen||d.webkitRequestFullscreen).call(d);await screen.orientation.lock('landscape')}catch(e){}}
+async function fs(){if(!T)return;try{const d=document.documentElement;if(!document.fullscreenElement)await(d.requestFullscreen||d.webkitRequestFullscreen).call(d);}catch(e){}} 
 /* ---------- accounts & saves (localStorage only) ---------- */
 const U=()=>JSON.parse(localStorage.getItem('jv_users')||'{}');
 async function hs(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('dataronn:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of s)h=(h*33+c.charCodeAt(0))|0;return'x'+h}}
