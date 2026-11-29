@@ -23,5 +23,8 @@ const API={role:(n,r,c,c2)=>SR(x=>x[String(n).toLowerCase()]={r:String(r),c:Stri
  coins(n,a){const u=U(),k=Object.keys(u).find(z=>z.toLowerCase()==String(n).toLowerCase());if(!k)return 'no user';if(P.name==k){P.coins+=+a;save();info()}else{u[k].d.coins+=+a;localStorage.setItem('jv_users',JSON.stringify(u))}return 'ok'}};
 async function admUI(){const u=U(),r=RL();$('aul').textContent=Object.keys(u).map(n=>n+(r[n.toLowerCase()]?' ['+r[n.toLowerCase()].r+']':'')).join(', ')||'(no accounts)';$('lw').style.display=isJ()?'':'none';
  if(isJ()&&!window.fengari)try{await ld(['https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js','https://unpkg.com/fengari-web@0.1.4/dist/fengari-web.js'])}catch(e){$('lo').textContent='Could not load Lua engine'}}
-$('lr').onclick=()=>{if(!isJ())return;const F=window.fengari;if(!F)return $('lo').textContent='Lua engine not loaded';const{lua:l,lauxlib:a,lualib:b,interop:i,to_luastring:s}=F,L=a.luaL_newstate();b.luaL_openlibs(L);i.push(L,API);l.lua_setglobal(L,s('jv'));
- const r=a.luaL_dostring(L,s($('lc').value));$('lo').textContent=r?'Error: '+l.lua_tojsstring(L,-1):'Done';admUI();rl2();setPrev()};
+$('lr').onclick=()=>{if(!isJ())return $('lo').textContent='Only the username Jerron/jerron can run this (you are '+P.name+')';const code=$('lc').value,F=window.fengari;let out='',err='';
+ if(F){try{const{lua:l,lauxlib:a,lualib:b,interop:i,to_luastring:s}=F,L=a.luaL_newstate();b.luaL_openlibs(L);i.push(L,API);l.lua_setglobal(L,s('jv'));if(a.luaL_dostring(L,s(code)))err=l.lua_tojsstring(L,-1);else out='Done (Lua)'}catch(e){err=String(e)}}else err='Lua engine not loaded';
+ if(err){out='';for(const ln of code.split('\n')){const m=ln.match(/^\s*jv\.(\w+)\((.*)\)\s*;?\s*$/);if(!m||!API[m[1]])continue;try{out+=m[1]+': '+API[m[1]](...JSON.parse('['+m[2].replace(/'/g,'"')+']'))+'\n'}catch(e){out+='bad args\n'}}out=out?out+'(fallback mode)':'Error: '+err}
+ $('lo').textContent=out;admUI();rl2();setPrev();info()};
+                 
