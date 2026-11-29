@@ -25,27 +25,46 @@
     practice: { n: 'Practice', desc: 'Solo training vs bots', teams: true, practice: true }
   };
 
-  // Override mode selection
-  const modeBtns = document.querySelectorAll('#modes button');
-  modeBtns.forEach(b => b.onclick = () => {
-    modeBtns.forEach(x => x.classList.remove('sel'));
-    b.classList.add('sel');
-    sel.mode = b.dataset.v;
-    toast(MODES[sel.mode]?.n || sel.mode);
-  });
+  // Robust mode + team selection (fixes tap not working)
+  function setupSelectors() {
+    // Modes
+    const modesContainer = document.getElementById('modes');
+    if (modesContainer) {
+      modesContainer.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.v) return;
+        modesContainer.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+        b.classList.add('sel');
+        sel.mode = b.dataset.v;
+        toast((MODES[sel.mode] && MODES[sel.mode].n) || sel.mode);
+      });
+    }
 
-  // Team size
-  document.querySelectorAll('[data-k="team"] button').forEach(b => b.onclick = () => {
-    document.querySelectorAll('[data-k="team"] button').forEach(x => x.classList.remove('sel'));
-    b.classList.add('sel');
-    sel.team = +b.dataset.v || 1;
-  });
-  sel.team = 1;
+    // Team size
+    const teamContainer = document.querySelector('[data-k="team"]');
+    if (teamContainer) {
+      teamContainer.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.v) return;
+        teamContainer.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+        b.classList.add('sel');
+        sel.team = +b.dataset.v || 1;
+        toast(sel.team + 'v' + sel.team);
+      });
+    }
+
+    // Ensure default
+    if (!sel.mode) sel.mode = 'classic';
+    if (!sel.team) sel.team = 1;
+  }
+
+  // Run after a short delay so DOM is ready
+  setTimeout(setupSelectors, 100);
 
   // Custom timer
   const ctimer = $('ctimer');
   if (ctimer) {
-    ctimer.onchange = () => {
+    ctimer.onchange = ctimer.oninput = () => {
       let v = +ctimer.value || 90;
       v = Math.max(30, Math.min(600, v));
       ctimer.value = v;
