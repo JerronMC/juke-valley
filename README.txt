@@ -1,6 +1,6 @@
-JUKE VALLEY - flat files. Upload index.html, style.css, game.js, net.js to a GitHub repo
-(root, no folders) -> Settings > Pages > Deploy from branch (main /root). Open the https URL.
-Controls: WASD move, Space juke (runner), Shift dash, mouse look (click to lock), Esc pause. Mobile: joystick + right-side drag.
-Juke: sharp instant turn. If you touch the tagger's legs during the juke window while they're moving, they ragdoll for 3s.
-Online uses the free PeerJS public broker. Accounts/saves are local to the device (DATARONN).
-v2: add extra.js (5 files). Roll=R, Sprint=Ctrl, Dash=Shift. Lua console: Admin screen, username Jerron only.
+JUKE VALLEY v3 - flat files. Upload ALL 6 files to the repo root (no folders):
+index.html style.css net.js game.js extra.js u3.js  -> Settings > Pages > Deploy from branch (main /root).
+New in v3: team Revive (stand next to a downed runner 2s), Rematch/New match, Free For All (tag passes IT, lowest time as IT wins),
+Global chat, new UI, Settings > Customize controls (move/resize/behavior/keybind/add buttons), jointed ragdoll figure,
+real Admin console (live-match commands + chat announce), Premium (20 extra settings, Studio for custom maps & skins), 4 new maps.
+Admin: account "Jerron" or Admin role -> Admin screen (or Pause > Admin console in a match). Type "help".

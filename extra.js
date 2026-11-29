@@ -1,7 +1,7 @@
 // Update 2 extras: roles, Lua console (Jerron only), shop, friends/gifts, daily gift, account
 const RL=()=>JSON.parse(localStorage.getItem('jv_roles')||'{}'),roleOf=n=>RL()[String(n).toLowerCase()],isJ=()=>P&&!P.guest&&P.name.toLowerCase()=='jerron',isAdm=()=>P&&(isJ()||(roleOf(P.name)||{}).r=='Admin');
 function rl2(){const r=roleOf(P.name),b=$('rb');b.textContent=r?'['+r.r+']':'';b.style.background=r?`linear-gradient(90deg,${r.c},${r.c2||r.c})`:'';b.style.webkitBackgroundClip=b.style.backgroundClip='text';b.style.color=r?'transparent':'';$('badm').style.display=isAdm()?'':'none'}
-function hook(g){if(g=='shop')shop();if(g=='fr')frUI();if(g=='adm')admUI()}
+function hook(g){if(g=='shop')shop();if(g=='fr')frUI();if(g=='adm')admUI();window.h3&&h3(g)}
 const HN=['None','Cap','Top hat','Crown','Horns','Halo'],HC=[0,0,80,200,120,150];
 function shop(){const el=$('shl');el.innerHTML='<p style="width:100%">Coins: '+P.coins+'</p>';const add=(t,c,fn)=>{const b=document.createElement('button');b.className='btn g';b.textContent=t+' — '+c+'c';b.onclick=()=>{if(P.coins<c)return toast('Not enough coins');P.coins-=c;fn();save();info();shop()};el.appendChild(b)};
  [['s','Speed'],['d','Dash cooldown']].forEach(([k,n])=>{const l=P.up[k];if(l<5)add(n+' Lv'+l+'→'+(l+1),60*(l+1),()=>P.up[k]++);else el.insertAdjacentHTML('beforeend','<p>'+n+' MAX</p>')});
@@ -17,14 +17,33 @@ $('fadd').onclick=()=>{const v=$('fin').value.trim();if(!/^\w{3,12}#\d{4}$/.test
 // Account
 $('cp').onclick=async()=>{const u=U(),a=u[P.name],o=$('ao').value,n=$('an').value;if(P.guest||!a)return toast('Guests have no password');if(!(a.s?await kd(o,a.s)==a.h:await hs(o)==a.h))return toast('Old password wrong');if(n.length<6)return toast('New password: 6+');a.s=salt();a.h=await kd(n,a.s);localStorage.setItem('jv_users',JSON.stringify(u));$('ao').value=$('an').value='';toast('Password changed')};
 $('del').onclick=()=>{if(!confirm('Delete this account?'))return;const u=U();delete u[P.name];localStorage.setItem('jv_users',JSON.stringify(u));localStorage.removeItem('jv_s');P=0;show('login')};
-// Admin panel + Lua console (Jerron only)
-const SR=(f)=>{const x=RL();f(x);localStorage.setItem('jv_roles',JSON.stringify(x));return 'ok'};
-const API={role:(n,r,c,c2)=>SR(x=>x[String(n).toLowerCase()]={r:String(r),c:String(c||'#fff'),c2:c2?String(c2):''}),unrole:n=>SR(x=>delete x[String(n).toLowerCase()]),
- coins(n,a){const u=U(),k=Object.keys(u).find(z=>z.toLowerCase()==String(n).toLowerCase());if(!k)return 'no user';if(P.name==k){P.coins+=+a;save();info()}else{u[k].d.coins+=+a;localStorage.setItem('jv_users',JSON.stringify(u))}return 'ok'}};
+// Admin console: every command acts on real game state (live match, saves, chat), not just labels.
+// NOTE: with no server, "admin" = this device's account (Jerron or Admin role). Effects reach other players only through the match/chat connection.
+const SR=f=>{const x=RL();f(x);localStorage.setItem('jv_roles',JSON.stringify(x));return 'ok'};
+const uk=n=>Object.keys(U()).find(z=>z.toLowerCase()==String(n).toLowerCase());
+const ent=n=>G.on&&G.ents.find(e=>e.name.toLowerCase()==String(n).toLowerCase()||(n=='me'&&e==G.me));
+const CM={
+ help:()=>'Commands: '+Object.keys(CM).join(', '),
+ players:()=>G.on?G.ents.map(e=>e.name+'('+e.role+(e.out?',out':'')+')').join(', '):Object.keys(U()).join(', '),
+ role:(n,r,c,c2)=>n&&r?SR(x=>x[n.toLowerCase()]={r,c:c||'#fff',c2:c2||''}):'role <name> <Title> [#c1] [#c2]',
+ unrole:n=>SR(x=>delete x[String(n).toLowerCase()]),
+ coins(n,a){a=+a;if(!n||isNaN(a))return 'coins <name> <amount>';if(P.name.toLowerCase()==n.toLowerCase()){P.coins+=a;save();info();return 'ok'}const u=U(),k=uk(n);if(!k)return 'no such account on this device';u[k].d.coins+=a;localStorage.setItem('jv_users',JSON.stringify(u));return 'ok'},
+ premium(n,v='1'){const u=U(),k=uk(n||P.name);if(P.name.toLowerCase()==String(n||P.name).toLowerCase()){P.prem=+v;save();info();return 'ok'}if(!k)return 'no such account';u[k].d.prem=+v;localStorage.setItem('jv_users',JSON.stringify(u));return 'ok'},
+ speed(x){if(!G.on)return 'not in a match';G.sm=Math.max(.2,Math.min(4,+x||1));return 'speed x'+G.sm},
+ god(){if(!G.on)return 'not in a match';G.god=!G.god;return 'god '+(G.god?'ON':'OFF')},
+ tp(a,b){if(!G.on)return 'not in a match';const m=G.me;if(b!=null&&!isNaN(+a)){m.x=+a;m.z=+b}else{const e=ent(a);if(!e)return 'no such player';m.x=e.x+1;m.z=e.z}collide(m);return 'ok'},
+ tag(n){if(!G.on)return 'not in a match';const e=ent(n);if(!e)return 'no such player';if(G.ffa){if(e.role=='tagger')return 'already IT';ev('it',e.id,'')}else{if(e.role!='runner')return 'not a runner';ev('tag',e.id,'Admin')}return 'ok'},
+ revive(n){if(!G.on||G.ffa)return 'needs a classic match';const l=n=='all'?G.ents:[ent(n)];let c=0;l.forEach(e=>{if(e&&e.out&&e.dn>0){ev('rv',e.id,'Admin');c++}});return c+' revived'},
+ end(){if(!G.on)return 'not in a match';if(G.on_&&!G.host)return 'only the room host can end an online match';end(G.ffa?ffaWin():'runner');return 'ended'},
+ time(s){if(!G.on||G.on_)return 'offline matches only';G.t=3+G.dur-Math.max(1,+s||10);return 'ok'},
+ kick(n){if(!Net.host)return 'only the room host can kick';const r=Net.ro.find(x=>x.name.toLowerCase()==String(n).toLowerCase());if(!r||r.id==Net.id)return 'no such player';Net.bc({t:'kick',id:r.id});const c=Net.cs.find(x=>x.peer==r.id);setTimeout(()=>c&&c.close(),300);return 'kicked '+r.name},
+ announce(...t){const m=t.join(' ');if(!m)return 'announce <text>';window.Chat&&Chat.say(m,1);toast('📢 '+m);return 'sent'}};
+function runCmd(l){const a=l.trim().replace(/^\//,'').split(/\s+/),c=(a.shift()||'').toLowerCase();if(!CM[c])return 'Unknown command. Try help';try{return String(CM[c](...a))}catch(e){return 'Error: '+e.message}}
+const API={role:(n,r,c,c2)=>CM.role(n,r,c,c2),unrole:CM.unrole,coins:CM.coins,cmd:runCmd};
+function admOut(t){const o=$('lo');o.textContent+='\n'+t;o.scrollTop=1e9}
 async function admUI(){const u=U(),r=RL();$('aul').textContent=Object.keys(u).map(n=>n+(r[n.toLowerCase()]?' ['+r[n.toLowerCase()].r+']':'')).join(', ')||'(no accounts)';$('lw').style.display=isJ()?'':'none';
- if(isJ()&&!window.fengari)try{await ld(['https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js','https://unpkg.com/fengari-web@0.1.4/dist/fengari-web.js'])}catch(e){$('lo').textContent='Could not load Lua engine'}}
-$('lr').onclick=()=>{if(!isJ())return $('lo').textContent='Only the username Jerron/jerron can run this (you are '+P.name+')';const code=$('lc').value,F=window.fengari;let out='',err='';
- if(F){try{const{lua:l,lauxlib:a,lualib:b,interop:i,to_luastring:s}=F,L=a.luaL_newstate();b.luaL_openlibs(L);i.push(L,API);l.lua_setglobal(L,s('jv'));if(a.luaL_dostring(L,s(code)))err=l.lua_tojsstring(L,-1);else out='Done (Lua)'}catch(e){err=String(e)}}else err='Lua engine not loaded';
- if(err){out='';for(const ln of code.split('\n')){const m=ln.match(/^\s*jv\.(\w+)\((.*)\)\s*;?\s*$/);if(!m||!API[m[1]])continue;try{out+=m[1]+': '+API[m[1]](...JSON.parse('['+m[2].replace(/'/g,'"')+']'))+'\n'}catch(e){out+='bad args\n'}}out=out?out+'(fallback mode)':'Error: '+err}
- $('lo').textContent=out;admUI();rl2();setPrev();info()};
-                 
+ if(isJ()&&!window.fengari)try{await ld(['https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js','https://unpkg.com/fengari-web@0.1.4/dist/fengari-web.js'])}catch(e){admOut('Lua engine unavailable (console commands still work)')}}
+$('ar').onclick=()=>{const v=$('ac').value;if(!isAdm()||!v)return;admOut('> '+v);admOut(runCmd(v));$('ac').value='';admUI();rl2();setPrev()};$('ac').onkeydown=e=>{if(e.key=='Enter')$('ar').onclick()};
+$('abk').onclick=()=>show(sf=='pause'?'pause':'menu');
+$('lr').onclick=()=>{if(!isJ())return;const F=window.fengari;if(!F)return admOut('Lua engine not loaded');const{lua:l,lauxlib:a,lualib:b,interop:i,to_luastring:s}=F,L=a.luaL_newstate();b.luaL_openlibs(L);i.push(L,API);l.lua_setglobal(L,s('jv'));
+ const r=a.luaL_dostring(L,s($('lc').value));admOut(r?'Lua error: '+l.lua_tojsstring(L,-1):'Lua done');admUI();rl2();setPrev()};
