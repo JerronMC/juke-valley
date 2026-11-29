@@ -45,7 +45,7 @@ body.ing.t #ctl,body.ing.cv #ctl,body.ed #ctl{display:block}
 .cb::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--c,0)*100%);background:#000a}.cb.dn,.cb.on{outline:3px solid #fff}
 .cb.hid{display:none}body.ed .cb.hid{display:flex;opacity:.35}body.ed .cb,body.ed #jz{cursor:grab;pointer-events:auto}body.ed .cb.pick,body.ed #jz.pick{outline:3px dashed #ffd76a}
 #cust{background:rgba(0,0,0,.45);backdrop-filter:none;justify-content:flex-start;pointer-events:none}#cust .tb{pointer-events:auto;position:fixed;top:8px;z-index:60;max-width:620px}
-#rotate{display:none;z-index:99;background:#000;font-size:22px}@media (orientation:portrait){body.t #rotate{display:flex}}
+
 @media (max-height:480px){h1{font-size:30px}.btn{padding:8px 14px}.panel{padding:12px;gap:6px}}
 .sks{background:none;backdrop-filter:none;justify-content:flex-end;align-items:flex-end}
 /* ===== Update 4 UI ===== */
